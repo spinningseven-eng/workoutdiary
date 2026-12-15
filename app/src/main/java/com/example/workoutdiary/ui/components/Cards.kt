@@ -18,11 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.workoutdiary.data.Exercise
 import com.example.workoutdiary.data.SetItem
-import com.example.workoutdiary.data.Workout
+import com.example.workoutdiary.data.WorkoutItem
 
 // Карточка тренировки в списке: дата, заметка, число подходов, кнопка удаления
 @Composable
-fun WorkoutCard(workout: Workout, onClick: () -> Unit, onDelete: () -> Unit) {
+fun WorkoutCard(workout: WorkoutItem, onClick: () -> Unit, onDelete: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

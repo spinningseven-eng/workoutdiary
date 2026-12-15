@@ -3,12 +3,13 @@ package com.example.workoutdiary.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,6 +29,11 @@ fun AppScreen(vm: AppViewModel) {
     var tab by remember { mutableStateOf(0) }            // 0 - тренировки, 1 - упражнения
     var showDialog by remember { mutableStateOf(false) } // показан ли диалог добавления
     val opened = vm.openedWorkout
+
+    // Данные из базы. observeAsState сам обновляет экран, когда данные меняются
+    val exercises by vm.exercises.observeAsState(listOf())
+    val workouts by vm.workouts.observeAsState(listOf())
+    val allSets by vm.sets.observeAsState(listOf())
 
     // Кнопка "назад" на телефоне закрывает открытую тренировку
     BackHandler(enabled = opened != null) { vm.closeWorkout() }
@@ -52,13 +58,18 @@ fun AppScreen(vm: AppViewModel) {
         Box(modifier = Modifier.padding(padding)) {
             // Выбираем, какой экран показать
             when {
-                opened != null -> WorkoutDetailScreen(opened, vm.sets) { vm.deleteSet(it) }
+                // Из всех подходов берём только подходы открытой тренировки
+                opened != null -> WorkoutDetailScreen(
+                    workout = opened,
+                    sets = allSets.filter { it.workoutId == opened.id },
+                    onDeleteSet = { vm.deleteSet(it) }
+                )
                 tab == 0 -> WorkoutsScreen(
-                    workouts = vm.workouts,
+                    workouts = workouts,
                     onOpen = { vm.openWorkout(it) },
                     onDelete = { vm.deleteWorkout(it) }
                 )
-                else -> ExercisesScreen(vm.exercises)
+                else -> ExercisesScreen(exercises)
             }
         }
     }
@@ -67,7 +78,7 @@ fun AppScreen(vm: AppViewModel) {
     if (showDialog) {
         when {
             opened != null -> AddSetDialog(
-                exercises = vm.exercises,
+                exercises = exercises,
                 onDismiss = { showDialog = false },
                 onSave = { exerciseId, weight, reps ->
                     vm.addSet(exerciseId, weight, reps)

@@ -9,14 +9,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.example.workoutdiary.data.SetItem
-import com.example.workoutdiary.data.Workout
+import com.example.workoutdiary.data.WorkoutItem
 import com.example.workoutdiary.ui.components.EmptyText
 import com.example.workoutdiary.ui.components.SetCard
 
 // Экран одной тренировки: сверху дата и заметка, ниже список подходов
 @Composable
 fun WorkoutDetailScreen(
-    workout: Workout,
+    workout: WorkoutItem,
     sets: List<SetItem>,
     onDeleteSet: (SetItem) -> Unit
 ) {
